@@ -1,0 +1,693 @@
+
+-- PRO V11.2 | ULTRA POTATO
+-- LocalScript en StarterPlayerScripts
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
+local StarterGui = game:GetService("StarterGui")
+local Stats = game:GetService("Stats")
+local UIS = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local old = playerGui:FindFirstChild("PRO_V11")
+if old then old:Destroy() end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "PRO_V11"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 999999
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+gui.IgnoreGuiInset = true
+gui.Parent = playerGui
+
+local PURPLE = Color3.fromRGB(130,65,255)
+local DARK = Color3.fromRGB(18,15,27)
+local PANEL = Color3.fromRGB(30,25,43)
+local WHITE = Color3.fromRGB(245,245,255)
+local GREEN = Color3.fromRGB(70,230,130)
+local RED = Color3.fromRGB(255,65,75)
+
+-- IDIOMAS
+
+local currentLanguage = "es"
+
+local translations = {
+    es = {
+        title = "PRO V11.2 | ULTRA",
+        potato = "MODO PATATA",
+        shadows = "SIN SOMBRAS",
+        effects = "SIN EFECTOS",
+        quality = "BAJA CALIDAD",
+        restore = "RESTAURAR GRAFICOS",
+        hideFPS = "OCULTAR FPS",
+        showFPS = "MOSTRAR FPS",
+        hideHealth = "OCULTAR VIDA",
+        showHealth = "MOSTRAR VIDA",
+        health = "VIDA",
+        language = "IDIOMA",
+        fps = "FPS",
+        ping = "PING",
+        selected = "ESPAÑOL"
+    },
+
+    en = {
+        title = "PRO V11.2 | ULTRA",
+        potato = "POTATO MODE",
+        shadows = "NO SHADOWS",
+        effects = "NO EFFECTS",
+        quality = "LOW QUALITY",
+        restore = "RESTORE GRAPHICS",
+        hideFPS = "HIDE FPS",
+        showFPS = "SHOW FPS",
+        hideHealth = "HIDE HEALTH",
+        showHealth = "SHOW HEALTH",
+        health = "HEALTH",
+        language = "LANGUAGE",
+        fps = "FPS",
+        ping = "PING",
+        selected = "ENGLISH"
+    },
+
+    pt = {
+        title = "PRO V11.2 | ULTRA",
+        potato = "MODO BATATA",
+        shadows = "SEM SOMBRAS",
+        effects = "SEM EFEITOS",
+        quality = "BAIXA QUALIDADE",
+        restore = "RESTAURAR GRAFICOS",
+        hideFPS = "OCULTAR FPS",
+        showFPS = "MOSTRAR FPS",
+        hideHealth = "OCULTAR VIDA",
+        showHealth = "MOSTRAR VIDA",
+        health = "VIDA",
+        language = "IDIOMA",
+        fps = "FPS",
+        ping = "PING",
+        selected = "PORTUGUÊS"
+    },
+
+    fr = {
+        title = "PRO V11.2 | ULTRA",
+        potato = "MODE PATATE",
+        shadows = "SANS OMBRES",
+        effects = "SANS EFFETS",
+        quality = "BASSE QUALITE",
+        restore = "RESTAURER GRAPHIQUES",
+        hideFPS = "MASQUER FPS",
+        showFPS = "AFFICHER FPS",
+        hideHealth = "MASQUER VIE",
+        showHealth = "AFFICHER VIE",
+        health = "VIE",
+        language = "LANGUE",
+        fps = "FPS",
+        ping = "PING",
+        selected = "FRANÇAIS"
+    },
+
+    ru = {
+        title = "PRO V11.2 | ULTRA",
+        potato = "РЕЖИМ КАРТОШКИ",
+        shadows = "БЕЗ ТЕНЕЙ",
+        effects = "БЕЗ ЭФФЕКТОВ",
+        quality = "НИЗКОЕ КАЧЕСТВО",
+        restore = "ВОССТАНОВИТЬ ГРАФИКУ",
+        hideFPS = "СКРЫТЬ FPS",
+        showFPS = "ПОКАЗАТЬ FPS",
+        hideHealth = "СКРЫТЬ ЗДОРОВЬЕ",
+        showHealth = "ПОКАЗАТЬ ЗДОРОВЬЕ",
+        health = "ЗДОРОВЬЕ",
+        language = "ЯЗЫК",
+        fps = "FPS",
+        ping = "PING",
+        selected = "РУССКИЙ"
+    }
+}
+
+local function tr(key)
+    return translations[currentLanguage][key]
+end
+
+-- AJUSTES
+
+local settings = {
+    potato = false,
+    shadows = false,
+    effects = false,
+    lowQuality = false
+}
+
+local saved = {}
+
+local function saveAndSet(obj, property, value)
+    local success, current = pcall(function()
+        return obj[property]
+    end)
+
+    if not success then return end
+
+    saved[obj] = saved[obj] or {}
+
+    if saved[obj][property] == nil then
+        saved[obj][property] = current
+    end
+
+    pcall(function()
+        obj[property] = value
+    end)
+end
+
+local function restoreAll()
+    for obj, properties in pairs(saved) do
+        if obj and obj.Parent then
+            for property, value in pairs(properties) do
+                pcall(function()
+                    obj[property] = value
+                end)
+            end
+        end
+    end
+
+    table.clear(saved)
+end
+
+local function applyObject(obj)
+    local potato = settings.potato
+    local shadows = settings.shadows or potato
+    local effects = settings.effects or potato
+    local low = settings.lowQuality or potato
+
+    if obj:IsA("BasePart") then
+        if shadows then
+            saveAndSet(obj, "CastShadow", false)
+        end
+
+        if low then
+            saveAndSet(obj, "Material", Enum.Material.SmoothPlastic)
+            saveAndSet(obj, "Reflectance", 0)
+        end
+
+    elseif obj:IsA("Decal") or obj:IsA("Texture") then
+        if potato then
+            saveAndSet(obj, "Transparency", 1)
+        end
+
+    elseif obj:IsA("ParticleEmitter")
+        or obj:IsA("Trail")
+        or obj:IsA("Beam")
+        or obj:IsA("Fire")
+        or obj:IsA("Smoke")
+        or obj:IsA("Sparkles") then
+
+        if effects then
+            saveAndSet(obj, "Enabled", false)
+        end
+
+    elseif obj:IsA("PointLight")
+        or obj:IsA("SpotLight")
+        or obj:IsA("SurfaceLight")
+        or obj:IsA("PostEffect") then
+
+        if effects then
+            saveAndSet(obj, "Enabled", false)
+        end
+    end
+end
+
+local originalGlobalShadows = Lighting.GlobalShadows
+local originalTerrainDecoration = Workspace.Terrain.Decoration
+
+local function applyOptimization()
+    restoreAll()
+
+    local shadows = settings.shadows or settings.potato
+
+    Lighting.GlobalShadows =
+        shadows and false or originalGlobalShadows
+
+    Workspace.Terrain.Decoration =
+        settings.potato and false or originalTerrainDecoration
+
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        applyObject(obj)
+    end
+
+    for _, obj in ipairs(Lighting:GetDescendants()) do
+        applyObject(obj)
+    end
+end
+
+Workspace.DescendantAdded:Connect(function(obj)
+    task.defer(function()
+        if obj.Parent then applyObject(obj) end
+    end)
+end)
+
+Lighting.DescendantAdded:Connect(function(obj)
+    task.defer(function()
+        if obj.Parent then applyObject(obj) end
+    end)
+end)
+
+-- INTERFAZ
+
+local function createFrame(parent, name, size, position, color, transparency)
+    local frame = Instance.new("Frame")
+    frame.Name = name
+    frame.Size = size
+    frame.Position = position
+    frame.BackgroundColor3 = color
+    frame.BackgroundTransparency = transparency or 0
+    frame.BorderSizePixel = 0
+    frame.Parent = parent
+
+    Instance.new("UICorner", frame).CornerRadius = UDim.new(0,8)
+
+    return frame
+end
+
+local function createLabel(parent, text, size, position, textSize)
+    local label = Instance.new("TextLabel")
+    label.Size = size
+    label.Position = position
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = WHITE
+    label.Font = Enum.Font.GothamBold
+    label.TextSize = textSize
+    label.Parent = parent
+
+    return label
+end
+
+-- MINI BOTON
+
+local mini = Instance.new("TextButton")
+mini.Size = UDim2.fromOffset(48,42)
+mini.Position = UDim2.new(0,12,0.55,0)
+mini.BackgroundColor3 = PURPLE
+mini.Text = "PRO"
+mini.TextColor3 = WHITE
+mini.Font = Enum.Font.GothamBold
+mini.TextSize = 15
+mini.Parent = gui
+
+Instance.new("UICorner",mini).CornerRadius = UDim.new(0,10)
+
+-- MENU
+
+local main = createFrame(
+    gui,
+    "Main",
+    UDim2.fromOffset(245,410),
+    UDim2.new(0,15,0.2,0),
+    DARK,
+    0.08
+)
+
+main.Visible = false
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = PURPLE
+stroke.Thickness = 1.5
+stroke.Parent = main
+
+local titleLabel = createLabel(
+    main,
+    tr("title"),
+    UDim2.new(1,-15,0,35),
+    UDim2.fromOffset(10,3),
+    15
+)
+
+titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+mini.Activated:Connect(function()
+    main.Visible = not main.Visible
+end)
+
+local function makeButton(text,y,callback)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1,-20,0,34)
+    button.Position = UDim2.fromOffset(10,y)
+    button.BackgroundColor3 = PANEL
+    button.BackgroundTransparency = 0.15
+    button.BorderSizePixel = 0
+    button.Text = text
+    button.TextColor3 = WHITE
+    button.Font = Enum.Font.GothamSemibold
+    button.TextSize = 12
+    button.Parent = main
+
+    Instance.new("UICorner",button).CornerRadius = UDim.new(0,7)
+
+    button.Activated:Connect(function()
+        callback(button)
+    end)
+
+    return button
+end
+
+local function updateButton(button,key,enabled)
+    button.Text = tr(key) .. (enabled and " [ON]" or " [OFF]")
+    button.BackgroundColor3 = enabled
+        and Color3.fromRGB(65,45,105)
+        or PANEL
+end
+
+-- BOTONES DE OPTIMIZACION
+
+local potatoButton = makeButton("",43,function(b)
+    settings.potato = not settings.potato
+    updateButton(b,"potato",settings.potato)
+    applyOptimization()
+end)
+
+local shadowButton = makeButton("",82,function(b)
+    settings.shadows = not settings.shadows
+    updateButton(b,"shadows",settings.shadows)
+    applyOptimization()
+end)
+
+local effectsButton = makeButton("",121,function(b)
+    settings.effects = not settings.effects
+    updateButton(b,"effects",settings.effects)
+    applyOptimization()
+end)
+
+local qualityButton = makeButton("",160,function(b)
+    settings.lowQuality = not settings.lowQuality
+    updateButton(b,"quality",settings.lowQuality)
+    applyOptimization()
+end)
+
+local restoreButton = makeButton("",199,function()
+    settings.potato = false
+    settings.shadows = false
+    settings.effects = false
+    settings.lowQuality = false
+
+    applyOptimization()
+
+    updateButton(potatoButton,"potato",false)
+    updateButton(shadowButton,"shadows",false)
+    updateButton(effectsButton,"effects",false)
+    updateButton(qualityButton,"quality",false)
+end)
+
+-- MONITOR FPS Y PING
+
+local monitor = createFrame(
+    gui,
+    "Monitor",
+    UDim2.fromOffset(145,35),
+    UDim2.new(1,-155,0,65),
+    DARK,
+    0.35
+)
+
+local monitorText = createLabel(
+    monitor,
+    "FPS: -- | PING: --",
+    UDim2.fromScale(1,1),
+    UDim2.fromOffset(0,0),
+    10
+)
+
+monitorText.TextColor3 = GREEN
+
+-- VENTANA DE VIDA
+
+local healthWindow = createFrame(
+    gui,
+    "HealthWindow",
+    UDim2.fromOffset(145,42),
+    UDim2.new(1,-155,0,108),
+    DARK,
+    0.35
+)
+
+local healthText = createLabel(
+    healthWindow,
+    "VIDA: --",
+    UDim2.new(1,0,0,17),
+    UDim2.fromOffset(0,0),
+    10
+)
+
+local healthBack = createFrame(
+    healthWindow,
+    "HealthBack",
+    UDim2.new(1,-12,0,9),
+    UDim2.fromOffset(6,25),
+    Color3.fromRGB(75,40,50),
+    0.2
+)
+
+local healthFill = createFrame(
+    healthBack,
+    "HealthFill",
+    UDim2.fromScale(1,1),
+    UDim2.fromScale(0,0),
+    GREEN,
+    0.1
+)
+
+-- VISIBILIDAD
+
+local showFPS = true
+local showHealth = true
+
+local fpsButton = makeButton("",240,function(b)
+    showFPS = not showFPS
+    monitor.Visible = showFPS
+    b.Text = tr(showFPS and "hideFPS" or "showFPS")
+end)
+
+local healthButton = makeButton("",279,function(b)
+    showHealth = not showHealth
+    healthWindow.Visible = showHealth
+    b.Text = tr(showHealth and "hideHealth" or "showHealth")
+end)
+
+-- SELECTOR DE IDIOMAS
+
+local languageMenu
+
+local languageButton = makeButton("",318,function()
+    languageMenu.Visible = not languageMenu.Visible
+end)
+
+languageMenu = createFrame(
+    main,
+    "LanguageMenu",
+    UDim2.fromOffset(225,145),
+    UDim2.fromOffset(10,165),
+    PANEL,
+    0
+)
+
+languageMenu.Visible = false
+languageMenu.ZIndex = 10
+
+local languages = {
+    {"🇪🇸 ESPAÑOL","es"},
+    {"🇺🇸 ENGLISH","en"},
+    {"🇧🇷 PORTUGUÊS","pt"},
+    {"🇫🇷 FRANÇAIS","fr"},
+    {"🇷🇺 РУССКИЙ","ru"}
+}
+
+for i,info in ipairs(languages) do
+    local option = Instance.new("TextButton")
+    option.Size = UDim2.new(1,-10,0,25)
+    option.Position = UDim2.fromOffset(5,(i-1)*28+5)
+    option.BackgroundColor3 = DARK
+    option.TextColor3 = WHITE
+    option.Font = Enum.Font.GothamBold
+    option.TextSize = 11
+    option.Text = info[1]
+    option.ZIndex = 11
+    option.Parent = languageMenu
+
+    Instance.new("UICorner",option).CornerRadius = UDim.new(0,5)
+
+    option.Activated:Connect(function()
+        currentLanguage = info[2]
+        languageMenu.Visible = false
+
+        -- Actualizar todos los textos
+
+        titleLabel.Text = tr("title")
+
+        updateButton(potatoButton,"potato",settings.potato)
+        updateButton(shadowButton,"shadows",settings.shadows)
+        updateButton(effectsButton,"effects",settings.effects)
+        updateButton(qualityButton,"quality",settings.lowQuality)
+
+        restoreButton.Text = tr("restore")
+
+        fpsButton.Text = tr(showFPS and "hideFPS" or "showFPS")
+        healthButton.Text = tr(showHealth and "hideHealth" or "showHealth")
+
+        languageButton.Text = tr("language") .. ": " .. tr("selected")
+
+        healthText.Text = tr("health") .. ": " .. tostring(math.floor(
+            player.Character
+            and player.Character:FindFirstChildOfClass("Humanoid")
+            and player.Character:FindFirstChildOfClass("Humanoid").Health
+            or 0
+        ))
+    end)
+end
+
+-- ARRASTRAR VENTANAS
+
+local function makeDraggable(frame)
+    local dragging = false
+    local dragStart
+    local startPosition
+    local dragInput
+
+    frame.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+            or input.UserInputType == Enum.UserInputType.Touch then
+
+            dragging = true
+            dragStart = input.Position
+            startPosition = frame.Position
+            dragInput = input
+        end
+    end)
+
+    UIS.InputChanged:Connect(function(input)
+        if dragging and (
+            input.UserInputType == Enum.UserInputType.MouseMovement
+            or input == dragInput
+        ) then
+            local delta = input.Position - dragStart
+
+            frame.Position = UDim2.new(
+                startPosition.X.Scale,
+                startPosition.X.Offset + delta.X,
+                startPosition.Y.Scale,
+                startPosition.Y.Offset + delta.Y
+            )
+        end
+    end)
+
+    UIS.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+            or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+end
+
+makeDraggable(main)
+makeDraggable(mini)
+makeDraggable(monitor)
+makeDraggable(healthWindow)
+
+-- VIDA
+
+local function hideRobloxHealth()
+    pcall(function()
+        StarterGui:SetCoreGuiEnabled(
+            Enum.CoreGuiType.Health,
+            false
+        )
+    end)
+end
+
+local function connectCharacter(character)
+    hideRobloxHealth()
+
+    local humanoid = character:WaitForChild("Humanoid",10)
+    if not humanoid then return end
+
+    local function updateHealth()
+        local percent = math.clamp(
+            humanoid.Health / math.max(humanoid.MaxHealth,1),
+            0,
+            1
+        )
+
+        healthFill.Size = UDim2.fromScale(percent,1)
+        healthFill.BackgroundColor3 =
+            percent < 0.3 and RED or GREEN
+
+        healthText.Text = tr("health") .. ": " ..
+            math.floor(humanoid.Health) .. " / " ..
+            math.floor(humanoid.MaxHealth)
+    end
+
+    humanoid.HealthChanged:Connect(updateHealth)
+    updateHealth()
+end
+
+player.CharacterAdded:Connect(function(character)
+    task.wait(0.5)
+    hideRobloxHealth()
+    connectCharacter(character)
+end)
+
+if player.Character then
+    task.spawn(connectCharacter,player.Character)
+end
+
+-- FPS
+
+local frames = 0
+local lastFPS = os.clock()
+local currentFPS = 0
+
+RunService.RenderStepped:Connect(function()
+    frames += 1
+
+    local now = os.clock()
+
+    if now-lastFPS >= 0.5 then
+        currentFPS = math.floor(frames/(now-lastFPS))
+        frames = 0
+        lastFPS = now
+    end
+end)
+
+-- PING
+
+task.spawn(function()
+    while gui.Parent do
+        local ping = "--"
+
+        pcall(function()
+            local item = Stats.Network.ServerStatsItem:FindFirstChild("Data Ping")
+            if item then
+                ping = tostring(math.floor(item:GetValue()))
+            end
+        end)
+
+        monitorText.Text =
+            tr("fps") .. ": " .. currentFPS ..
+            " | " .. tr("ping") .. ": " .. ping .. " ms"
+
+        task.wait(2)
+    end
+end)
+
+-- TEXTOS INICIALES
+
+updateButton(potatoButton,"potato",false)
+updateButton(shadowButton,"shadows",false)
+updateButton(effectsButton,"effects",false)
+updateButton(qualityButton,"quality",false)
+
+restoreButton.Text = tr("restore")
+fpsButton.Text = tr("hideFPS")
+healthButton.Text = tr("hideHealth")
+languageButton.Text = tr("language") .. ": " .. tr("selected")
+
+print("PRO V11.2 ULTRA POTATO cargado")
